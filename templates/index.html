@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Queue</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1><span class="note">♫</span> Music Queue</h1>
+      <span class="badge" id="track-count">{{ tracks | length }} треков</span>
+    </header>
+
+    <section class="card player">
+      <div class="cover" aria-hidden="true">♫</div>
+      <div class="now-playing">
+        <p class="eyebrow">Сейчас играет</p>
+        <h2 id="np-title">{{ tracks[0].title if tracks else 'Ничего не играет' }}</h2>
+        <p id="np-artist">{{ tracks[0].artist if tracks and tracks[0].artist else '' }}</p>
+        <p id="np-album" class="muted">{{ tracks[0].album if tracks and tracks[0].album else '' }}</p>
+      </div>
+
+      <div class="progress-row">
+        <span id="cur-time" class="time">0:00</span>
+        <input type="range" id="seek" min="0" max="0" value="0" step="0.1" aria-label="Перемотка">
+        <span id="dur-time" class="time">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-prev" title="Предыдущий трек">⏮</button>
+        <button type="button" id="btn-play" class="primary play" title="Воспроизвести / пауза">▶</button>
+        <button type="button" id="btn-next" title="Следующий трек">⏭</button>
+        <button type="button" id="btn-loop" class="toggle on" title="Повтор очереди"
+                aria-pressed="true">🔁</button>
+        <label class="volume" title="Громкость">
+          🔊 <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+        </label>
+      </div>
+
+      <audio id="audio" preload="metadata"></audio>
+    </section>
+
+    <section class="card uploader">
+      <h2>Добавить музыку</h2>
+      <form id="upload-form">
+        <label id="drop-zone" class="drop-zone" for="file-input">
+          <input type="file" id="file-input" name="files" accept="audio/*" multiple>
+          <span class="drop-icon">⬆</span>
+          <span id="file-hint">Выберите аудиофайлы или перетащите их сюда</span>
+          <small>mp3, wav, ogg, m4a, flac, aac — до 100 МБ</small>
+        </label>
+        <div class="field-row">
+          <label>Название <input id="up-title" name="title" placeholder="необязательно"></label>
+          <label>Исполнитель <input id="up-artist" name="artist" placeholder="необязательно"></label>
+          <label>Альбом <input id="up-album" name="album" placeholder="необязательно"></label>
+        </div>
+        <button type="submit" class="primary">Добавить в конец очереди</button>
+      </form>
+    </section>
+
+    <section class="card queue-card">
+      <div class="section-head">
+        <h2>Очередь</h2>
+        <span class="hint">Треки играют по порядку — следующий включается сам</span>
+      </div>
+      <ol id="queue-list" class="queue-list"></ol>
+      <p id="empty-state" class="empty" {% if tracks %}hidden{% endif %}>
+        Очередь пуста. Добавьте музыку выше.
+      </p>
+    </section>
+  </div>
+
+  <dialog id="edit-dialog" class="dialog">
+    <form id="edit-form">
+      <h3>Редактировать трек</h3>
+      <input type="hidden" id="edit-id">
+      <label>Название <input id="edit-title" required maxlength="200"></label>
+      <label>Исполнитель <input id="edit-artist" maxlength="200"></label>
+      <label>Альбом <input id="edit-album" maxlength="200"></label>
+      <div class="dialog-actions">
+        <button type="button" id="edit-cancel">Отмена</button>
+        <button type="submit" class="primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script id="initial-tracks" type="application/json">{{ tracks | tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
